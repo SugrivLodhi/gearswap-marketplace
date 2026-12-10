@@ -36,4 +36,4 @@ The pipeline runs the refresh (`snowflake/sql/refresh/`) after loading STAGING. 
 
 ## Verification status
 
-Unit and static tests pass (pipeline 58, snowflake 21). The SQL has **not** been executed on a real Snowflake account or any SQL engine; only fake connectors and static checks were used.
+Unit and static tests pass (pipeline 58, snowflake 21). On 2026-12-10 the full model was run on a real Snowflake trial account against the seeded dev data (10,000 orders): the pipeline finished `SUCCESS`, all 30 data-quality checks passed, and `FACT_ORDERS` collected revenue (₹1,139,151,814.60) matched an independent MongoDB calculation exactly. All nine views were queried through the API. Not yet verified: behaviour with incremental runs over time, and Power BI.

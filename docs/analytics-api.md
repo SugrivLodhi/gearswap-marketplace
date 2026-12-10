@@ -23,6 +23,6 @@ Revenue figures follow `docs/business-metrics.md` (collected, ex-GST).
 - Failures return 503 with a generic message; details go to server logs only.
 
 ## Verification status
-Tested with a fake Snowflake client (29 tests: auth, validation, injection, 503 handling, caching, reconnect, static SQL checks). **Not run against a real Snowflake account.** The connector can't load on this Windows host (Application Control) but does in Docker.
+Unit-tested with a fake Snowflake client (29 tests). Also run against a real Snowflake trial account: all nine endpoints return 200 with data, and unauthenticated calls get 401. On Windows hosts where the connector is blocked, run the API in Docker (`docker compose up -d admin-api`, which reads `admin-backend/.env` and mounts `admin-backend/secrets`).
 
 Run tests: `cd admin-backend && python -m pytest tests` (needs `requirements-dev.txt`).
