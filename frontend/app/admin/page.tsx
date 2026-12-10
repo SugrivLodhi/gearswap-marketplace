@@ -72,11 +72,11 @@ export default function AdminDashboard() {
           description="Across 18 categories"
         />
         <StatCard 
-          title="Gross Revenue" 
+          title="Collected Revenue" 
           value={`₹${stats?.total_revenue?.toLocaleString() || '0'}`} 
           icon={TrendingUp}
           color="orange" 
-          description="Total platform sales"
+          description="Payments received, net of refunds and cancelled orders (incl. GST)"
         />
       </div>
 

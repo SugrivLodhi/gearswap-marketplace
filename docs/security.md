@@ -19,7 +19,7 @@ Reviewed by reading the code and tests, plus secret and artifact scans. No penet
 1. **No rate limiting** on `/analytics/*` beyond the cache. A compromised admin token can still run many distinct queries (bounded by warehouse timeouts and the resource monitor).
 2. **BI user uses a password** (Power BI's connector requires it). Restrict by network policy and rotate.
 3. **Pre-existing:** the shared HS256 JWT secret means anyone holding it can mint an admin token. `JWT_SECRET` in `admin-backend/.env` should be long and random (tests warn on short keys).
-4. **Pre-existing:** `admin-backend/Dockerfile` binds uvicorn to `0.0.1`, which is not a valid address; the container likely won't start. Not changed.
-5. **Pre-existing:** the Overview card's "Total Revenue" sums `grandTotal`, contradicting `business-metrics.md`.
+4. *Fixed:* `admin-backend/Dockerfile` bound uvicorn to the invalid host `0.0.1`; it now uses `0.0.0.0`.
+5. *Fixed:* the Overview revenue card summed `grandTotal`. `/stats` now returns collected money (captured minus refunds, excluding cancelled orders, incl. GST) computed from the payments collection.
 6. Pipeline unit-tested with fake connectors only; permissions, MERGE behaviour and views are unverified on real Snowflake (see go-live-checklist.md).
 7. Two Node suites (`cart.service`, `order.service`) already failed before this work.

@@ -11,4 +11,4 @@ Nothing below has been done yet: no Snowflake account was available during the b
 7. [ ] Set `SNOWFLAKE_*` on the admin API; open `/admin/analytics`; confirm `/analytics/status` is reachable and data matches step 5.
 8. [ ] Connect Power BI per power-bi.md; compare one KPI with the dashboard.
 9. [ ] Schedule incremental runs and alert on a FAILED status. Check credit usage after a week.
-10. [ ] Decide on the pre-existing issues in security.md (Overview revenue card, Dockerfile host, JWT secret strength).
+10. [ ] Decide on the pre-existing issues in security.md (JWT secret strength).

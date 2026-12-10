@@ -19,14 +19,19 @@ async def get_stats(_ = Depends(admin_required)):
     # Total Orders
     total_orders = await db_instance.db["orders"].count_documents({})
     
-    # Total Revenue (sum of grandTotal)
+    # Collected revenue (see docs/business-metrics.md): captured payments minus refunds, per order,
+    # excluding cancelled orders and capped at the order's grand total. Never the sum of order values.
     pipeline = [
-        {"$group": {"_id": None, "total_revenue": {"$sum": "$grandTotal"}}}
+        {"$match": {"status": {"$in": ["CAPTURED", "REFUNDED"]}}},
+        {"$group": {"_id": "$orderId", "collected": {"$sum": {"$subtract": ["$amount", {"$ifNull": ["$refundedAmount", 0]}]}}}},
+        {"$lookup": {"from": "orders", "localField": "_id", "foreignField": "_id", "as": "order"}},
+        {"$unwind": "$order"},
+        {"$match": {"order.status": {"$ne": "CANCELLED"}}},
+        {"$group": {"_id": None, "total": {"$sum": {"$min": ["$collected", "$order.grandTotal"]}}}},
     ]
-    cursor = db_instance.db["orders"].aggregate(pipeline)
-    revenue_data = await cursor.to_list(length=1)
-    total_revenue = revenue_data[0]["total_revenue"] if revenue_data else 0.0
-    
+    revenue_data = await db_instance.db["payments"].aggregate(pipeline).to_list(length=1)
+    total_revenue = max(revenue_data[0]["total"], 0.0) if revenue_data else 0.0
+
     return {
         "total_users": total_users,
         "total_sellers": total_sellers,
