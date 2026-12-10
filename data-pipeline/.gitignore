@@ -1,0 +1,8 @@
+.venv/
+.pipeline_work/
+.dryrun/
+__pycache__/
+.pytest_cache/
+*.p8
+.env
+secrets/

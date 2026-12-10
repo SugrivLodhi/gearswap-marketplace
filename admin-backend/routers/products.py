@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import List
+from datetime import datetime, timezone
 from database import db_instance
 from models import ProductBase
 from auth import admin_required
@@ -28,7 +29,8 @@ async def moderate_product(product_id: str, _ = Depends(admin_required)):
     # Soft delete
     result = await db_instance.db["products"].update_one(
         {"_id": ObjectId(product_id)},
-        {"$set": {"isDeleted": True}}
+        # updatedAt must move too, or the analytics pipeline (incremental on updatedAt) never sees this change
+        {"$set": {"isDeleted": True, "updatedAt": datetime.now(timezone.utc)}}
     )
     
     if result.modified_count == 0:
