@@ -71,7 +71,7 @@ def test_every_sql_placeholder_is_known_and_supplied_by_its_step():
 
 def test_every_sql_file_is_in_the_plan():
     planned = {step.file for step in s.PLAN}
-    on_disk = {p.relative_to(s.SQL_DIR).as_posix() for p in s.SQL_DIR.rglob("*.sql") if p.parent.name != "verify"}
+    on_disk = {p.relative_to(s.SQL_DIR).as_posix() for p in s.SQL_DIR.rglob("*.sql") if p.parent.name not in ("verify", "refresh")}  # refresh/ is run by the pipeline, not setup.py
     assert planned == on_disk
 
 

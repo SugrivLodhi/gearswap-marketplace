@@ -58,6 +58,7 @@ class RunSummary:
     quality: List[CheckResult] = field(default_factory=list)
     rejects_file: Optional[Path] = None
     output_dir: Optional[Path] = None
+    orders_refreshed: Optional[int] = None  # orders whose facts were rebuilt in ANALYTICS
 
     @property
     def ok(self) -> bool:
@@ -176,8 +177,12 @@ def run_pipeline(
         summary.rejects_file = writer.write_rejects(all_rejects) if all_rejects else None
 
         if not dry:
+            # Rebuild dimensions and the facts of every touched order. Needs all four entities'
+            # STAGING tables to exist, but works with any subset of entities in this run.
+            summary.orders_refreshed = warehouse.refresh_analytics(run_id)
+            log.info("analytics refreshed", extra={"run_id": run_id, "orders": summary.orders_refreshed})
             sources = {e: count_source(mongo_db, SPECS[e]) for e in entities}
-            summary.quality = run_quality_checks(warehouse, run_id, summary.entities, sources, mode)
+            summary.quality = run_quality_checks(warehouse, run_id, summary.entities, sources, mode, analytics=True)
             warehouse.record_quality(run_id, summary.quality)
             failed = [c for c in summary.quality if not c.passed]
             if failed:
@@ -192,7 +197,9 @@ def run_pipeline(
     finally:
         if not dry and registered:
             try:
-                warehouse.finish_run(run_id, summary.status, {e: s.as_dict() for e, s in summary.entities.items()}, summary.error)
+                rows = {e: s.as_dict() for e, s in summary.entities.items()}
+                rows["_analytics"] = {"orders_refreshed": summary.orders_refreshed}
+                warehouse.finish_run(run_id, summary.status, rows, summary.error)
             except Exception as exc:
                 log.error("could not record run result", extra={"run_id": run_id, "error": str(exc)[:200]})
         if not dry:

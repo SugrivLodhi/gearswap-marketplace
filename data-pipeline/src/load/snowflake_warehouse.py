@@ -29,6 +29,43 @@ _USE_ROLE = re.compile(r"^\s*USE\s+ROLE\s+\w+\s*;\s*$", re.IGNORECASE | re.MULTI
 RECONCILE = {"users": ("STG_USERS", "USER_ID"), "products": ("STG_PRODUCTS", "PRODUCT_ID")}
 
 
+def split_statements(sql: str) -> List[str]:
+    """Split a SQL script on ';' while ignoring '--' comments and quoted strings."""
+    out: List[str] = []
+    buf: List[str] = []
+    in_str = False
+    i = 0
+    while i < len(sql):
+        ch = sql[i]
+        if in_str:
+            buf.append(ch)
+            if ch == "'":
+                if sql[i + 1 : i + 2] == "'":  # escaped quote
+                    buf.append("'")
+                    i += 1
+                else:
+                    in_str = False
+        elif ch == "'":
+            in_str = True
+            buf.append(ch)
+        elif ch == "-" and sql[i + 1 : i + 2] == "-":
+            while i < len(sql) and sql[i] != "\n":
+                i += 1
+            continue
+        elif ch == ";":
+            stmt = "".join(buf).strip()
+            if stmt:
+                out.append(stmt)
+            buf = []
+        else:
+            buf.append(ch)
+        i += 1
+    tail = "".join(buf).strip()
+    if tail:
+        out.append(tail)
+    return out
+
+
 class PipelineError(Exception):
     """A problem the operator must fix (bad config, missing objects); not retried."""
 
@@ -246,6 +283,31 @@ class SnowflakeWarehouse:
         run_id = _safe_run_id(run_id)
         results = self._transaction(sqlgen.statements_for_entity(self.db, entity), {"run_id": run_id}, f"merge {entity}")
         return {label: counts for label, counts in results}
+
+    def refresh_analytics(self, run_id: str) -> int:
+        """Rebuild dimensions and the facts of every order touched by this run (sql/refresh/*.sql).
+
+        00_prepare.sql builds a temp table of affected orders (DDL, so outside the transaction);
+        the remaining files run as ONE transaction so readers never see a half-updated model.
+        Returns the number of orders refreshed.
+        """
+        run_id = _safe_run_id(run_id)
+        folder = self.s.sql_dir / "refresh"
+        files = sorted(folder.glob("*.sql"))
+        if not files:
+            raise PipelineError(f"no refresh SQL found in {folder}")
+        statements: List[Tuple[str, str]] = []
+        for path in files:
+            text = path.read_text(encoding="utf-8").replace("{{DB}}", self.db)
+            for n, stmt in enumerate(split_statements(text), start=1):
+                statements.append((f"{path.name}#{n}", stmt))
+        prepare = [s for label, s in statements if label.startswith("00_")]
+        rest = [(label, s) for label, s in statements if not label.startswith("00_")]
+        params = {"run_id": run_id}
+        for stmt in prepare:
+            with_retries(lambda stmt=stmt: self._run(stmt, params), retry_on=self._retry_on, what="refresh prepare", sleep=self._sleep)
+        self._transaction(rest, params, "refresh analytics")
+        return int(self.scalar(f"SELECT COUNT(*) FROM {self.db}.STAGING.TMP_AFFECTED_ORDERS") or 0)
 
     def staging_row_count(self, raw_table: str) -> int:
         return int(self.scalar(f"SELECT COUNT(*) FROM {self.db}.STAGING.STG_{raw_table}") or 0)

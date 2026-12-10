@@ -194,3 +194,38 @@ def test_entity_subset_and_validation(settings, mdb):
         run(settings, mdb, entities=["nope"])
     with pytest.raises(ValueError):
         run(settings, mdb, mode="SOMETIMES")
+
+
+# ---- Phase 4 ----------------------------------------------------------------------------------
+def test_analytics_refresh_runs_after_all_merges_and_before_quality(settings, mdb):
+    seed(mdb)
+    wh = FakeWarehouse()
+    s = run(settings, mdb, wh, mode="FULL")
+    assert s.ok, s.error
+    c = wh.calls
+    assert c.index("merge:payments") < c.index("refresh_analytics") < c.index("record_quality")
+    assert s.orders_refreshed == 3
+    assert wh.finished[1]["_analytics"] == {"orders_refreshed": 3}
+    assert {q.name for q in wh.quality} >= {"fact_vs_staging", "revenue_allocation_ties", "revenue_rules", "unknown_dimension_keys"}
+
+
+def test_refresh_failure_fails_the_run_but_keeps_watermarks(settings, mdb):
+    seed(mdb)
+    wh = FakeWarehouse()
+    wh.fail_refresh = True
+    s = run(settings, mdb, wh, mode="FULL")
+    assert not s.ok and "refresh failure" in s.error and wh.finished[0] == "FAILED"
+    assert set(wh.watermarks) == {"users", "products", "orders", "payments"}  # STAGING is complete; only ANALYTICS failed
+    wh.fail_refresh = False
+    assert run(settings, mdb, wh).ok  # next run succeeds; nothing was lost
+
+
+def test_analytics_quality_checks_flag_problems(settings, mdb):
+    seed(mdb)
+    for needle, name in [("revenue_allocation", "revenue_allocation_ties"), ("COLLECTED_AMOUNT < 0", "revenue_rules"), ("CUSTOMER_KEY = -1 OR", "unknown_dimension_keys")]:
+        wh = FakeWarehouse()
+        wh.extra_scalars[needle] = 3
+        if name == "revenue_allocation_ties":
+            wh.extra_scalars["ABS(o.COLLECTED_AMOUNT"] = 3
+        s = run(settings, mdb, wh, mode="FULL")
+        assert not s.ok and name in s.error, (name, s.error)

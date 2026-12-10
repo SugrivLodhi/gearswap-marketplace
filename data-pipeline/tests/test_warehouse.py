@@ -197,3 +197,48 @@ def test_reconcile_deletes_refuses_to_wipe_the_table(key_file, tmp_path):
         wh.reconcile_deletes("users", [ids], "run-1")
     assert not any(c[0].startswith("UPDATE") for c in conn.log)
     assert wh.reconcile_deletes("orders", [ids], "run-1") == 0  # not a reconciled entity
+
+
+# ---- Phase 4: analytics refresh ---------------------------------------------------------------
+from src.load.snowflake_warehouse import split_statements  # noqa: E402
+
+
+def test_split_statements_ignores_comments_and_quoted_semicolons():
+    sql = "-- a; comment\nSELECT 'a;b' AS x; -- trailing; note\nSELECT 'it''s; ok';\n\n  \nSELECT 3"
+    assert split_statements(sql) == ["SELECT 'a;b' AS x", "SELECT 'it''s; ok'", "SELECT 3"]
+    assert split_statements("-- only a comment;\n") == []
+
+
+def test_every_refresh_file_splits_into_clean_statements():
+    for path in sorted((SQL_DIR / "refresh").glob("*.sql")):
+        stmts = split_statements(path.read_text(encoding="utf-8"))
+        assert stmts, path.name
+        for s in stmts:
+            assert s.split()[0].upper() in {"CREATE", "MERGE", "INSERT", "DELETE", "UPDATE"}, (path.name, s[:40])
+
+
+def test_refresh_runs_prepare_outside_and_everything_else_in_one_transaction(key_file):
+    conn = FakeConn(lambda s, p: [(42,)] if "COUNT(*)" in s else [])
+    wh = make(conn, key_file)
+    assert wh.refresh_analytics("run-1") == 42
+    kinds = [c[0].split()[0].upper() for c in conn.log]
+    assert kinds[0] == "CREATE"  # temp table is DDL: it must come BEFORE the transaction opens
+    begin = kinds.index("BEGIN")
+    assert "CREATE" not in kinds[begin:]  # DDL inside a transaction would silently commit it
+    assert kinds[begin + 1:].count("MERGE") == 5 and kinds[-2] == "COMMIT"
+    assert all(c[1] == {"run_id": "run-1"} for c in conn.log if c[1] is not None)
+    text = "\n".join(c[0] for c in conn.log)
+    assert "TESTDB.ANALYTICS.FACT_ORDERS" in text and "{{DB}}" not in text
+
+
+def test_refresh_rolls_back_on_failure(key_file):
+    def respond(sql, params):
+        if sql.startswith("INSERT INTO TESTDB.ANALYTICS.FACT_ORDER_ITEMS"):
+            raise ValueError("boom")
+        return []
+    conn = FakeConn(respond)
+    wh = make(conn, key_file)
+    with pytest.raises(ValueError):
+        wh.refresh_analytics("run-1")
+    kinds = [c[0].split()[0].upper() for c in conn.log]
+    assert kinds[-1] == "ROLLBACK" and "COMMIT" not in kinds

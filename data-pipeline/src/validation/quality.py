@@ -45,6 +45,7 @@ def run_quality_checks(
     entity_stats: Dict[str, Any],
     source_counts: Dict[str, dict],
     mode: str,
+    analytics: bool = False,
 ) -> List[CheckResult]:
     """entity_stats[e] needs: .loaded (table->rows copied), .written (table->rows in CSV), .rejected (int)."""
     db = wh.db
@@ -98,4 +99,41 @@ def run_quality_checks(
         n = int(wh.scalar(f"SELECT COUNT(*) FROM {db}.STAGING.STG_PAYMENTS p LEFT JOIN {db}.STAGING.STG_ORDERS o ON o.ORDER_ID = p.ORDER_ID WHERE o.ORDER_ID IS NULL") or 0)
         results.append(must_be_zero("orphans", "payments", n, child="STG_PAYMENTS", parent="STG_ORDERS"))
 
+    if analytics:
+        results.extend(analytics_checks(wh))
     return results
+
+
+def analytics_checks(wh: Any) -> List[CheckResult]:
+    """Checks on the dimensional model. Each one guards a specific way the numbers could silently go wrong."""
+    a = f"{wh.db}.ANALYTICS"
+    s = f"{wh.db}.STAGING"
+    num = lambda q: wh.scalar(q) or 0
+    out: List[CheckResult] = []
+
+    # Every staged order/line/payment made it into a fact (and nothing extra is left behind).
+    for fact, stg in (("FACT_ORDERS", "STG_ORDERS"), ("FACT_ORDER_ITEMS", "STG_ORDER_ITEMS"), ("FACT_PAYMENTS", "STG_PAYMENTS")):
+        out.append(compare("fact_vs_staging", "analytics", int(num(f"SELECT COUNT(*) FROM {s}.{stg}")), int(num(f"SELECT COUNT(*) FROM {a}.{fact}")), fact=fact))
+
+    # Line-level revenue must add back to order-level revenue exactly (no allocation drift).
+    drift = num(
+        f"SELECT COUNT(*) FROM (SELECT o.ORDER_ID FROM {a}.FACT_ORDERS o "
+        f"LEFT JOIN (SELECT ORDER_ID, SUM(COLLECTED_AMOUNT) AS C, SUM(COLLECTED_EX_GST) AS X FROM {a}.FACT_ORDER_ITEMS GROUP BY ORDER_ID) i "
+        f"ON i.ORDER_ID = o.ORDER_ID WHERE o.ITEM_COUNT > 0 AND (ABS(o.COLLECTED_AMOUNT - COALESCE(i.C, 0)) > 0.005 "
+        f"OR ABS(o.COLLECTED_EX_GST - COALESCE(i.X, 0)) > 0.005))"
+    )
+    out.append(must_be_zero("revenue_allocation_ties", "analytics", int(drift), note="order revenue vs sum of its lines"))
+
+    # Revenue sanity: never negative, never above what the order was worth, cancelled orders carry none.
+    bad = num(
+        f"SELECT COUNT(*) FROM {a}.FACT_ORDERS WHERE COLLECTED_AMOUNT < 0 OR COLLECTED_EX_GST < 0 "
+        f"OR COLLECTED_AMOUNT > ORDER_VALUE + 0.005 OR (IS_CANCELLED AND COLLECTED_AMOUNT <> 0)"
+    )
+    out.append(must_be_zero("revenue_rules", "analytics", int(bad), note="negative, over-collected, or cancelled-with-revenue orders"))
+
+    # Facts that point at the 'unknown' member mean a dimension row was missing (late-arriving data).
+    unknown = num(
+        f"SELECT COUNT(*) FROM {a}.FACT_ORDER_ITEMS WHERE CUSTOMER_KEY = -1 OR PRODUCT_KEY = -1 OR SELLER_KEY = -1 OR VARIANT_KEY = -1"
+    ) + num(f"SELECT COUNT(*) FROM {a}.FACT_ORDERS WHERE CUSTOMER_KEY = -1")
+    out.append(must_be_zero("unknown_dimension_keys", "analytics", int(unknown), note="run --full once the missing dimension rows have loaded"))
+    return out

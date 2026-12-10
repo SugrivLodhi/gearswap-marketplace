@@ -85,6 +85,12 @@ class FakeWarehouse:
         self.deleted_marked[entity] = gone
         return len(gone)
 
+    def refresh_analytics(self, run_id):
+        self.calls.append("refresh_analytics")
+        if getattr(self, "fail_refresh", False):
+            raise PipelineError("simulated refresh failure")
+        return len(self.staging.get("ORDERS", {}))
+
     # ---- queries used by the quality checks
     def staging_row_count(self, raw_table): return len(self.staging.get(raw_table, {}))
 
@@ -92,6 +98,11 @@ class FakeWarehouse:
         for key, value in self.extra_scalars.items():
             if key in sql:
                 return value
+        plain_count = sql.startswith("SELECT COUNT(*) FROM TESTDB.") and " WHERE " not in sql and "JOIN" not in sql and "(" not in sql[28:]
+        if plain_count and ".STAGING.STG_" in sql:  # staging table size
+            return len(self.staging.get(sql.split(".STG_")[1].split()[0], {}))
+        if plain_count and ".ANALYTICS.FACT_" in sql:  # a fact mirrors its staging table
+            return len(self.staging.get(sql.split(".FACT_")[1].split()[0], {}))
         if "_BATCH_ID = %(r)s" in sql:
             table = sql.split(".RAW.")[1].split()[0]
             return len(self.raw.get((table, params["r"]), []))
