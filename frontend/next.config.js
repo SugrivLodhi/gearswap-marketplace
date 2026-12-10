@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: ['example.com', 'via.placeholder.com','images.unsplash.com'],
+    domains: ['example.com', 'via.placeholder.com', 'placehold.co', 'images.unsplash.com'],
     
   },
 }

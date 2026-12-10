@@ -265,7 +265,7 @@ export function generateSeedData(cfg: SeedConfig, passwordHash: string): SeedDat
             name: `${brand} ${model} #${i + 1}`,
             description: `${brand} ${model} - ${cat.category.toLowerCase()} (seed data).`,
             category: cat.category,
-            imageUrl: `https://placehold.co/600x400?text=${encodeURIComponent(brand)}`,
+            imageUrl: `https://placehold.co/600x400.png?text=${encodeURIComponent(brand)}`,
             sellerId: seller._id,
             hsnCode: cat.hsnCode,
             gstRate: cat.gstRate,
