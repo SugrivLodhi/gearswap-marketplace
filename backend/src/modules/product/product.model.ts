@@ -21,6 +21,7 @@ export interface IProduct extends Document {
     igstRate: number;
     variants: IVariant[];
     isDeleted: boolean;
+    isSeedData: boolean;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -123,6 +124,8 @@ const productSchema = new Schema<IProduct>(
             default: false,
             index: true,
         },
+        // Marks rows created by the dev-only analytics seeder
+        isSeedData: { type: Boolean, default: false },
     },
     {
         timestamps: true,
@@ -132,6 +135,8 @@ const productSchema = new Schema<IProduct>(
 // Compound indexes for efficient queries
 productSchema.index({ sellerId: 1, isDeleted: 1 });
 productSchema.index({ category: 1, isDeleted: 1 });
+// Incremental-load watermark for the analytics pipeline
+productSchema.index({ updatedAt: 1 });
 productSchema.index({ name: 'text', description: 'text' });
 
 // Ensure SKU uniqueness within a product

@@ -12,6 +12,7 @@
     "test": "jest --coverage",
     "test:watch": "jest --watch",
     "seed": "ts-node src/scripts/seed.ts",
+    "seed:analytics": "ts-node src/scripts/seed-analytics.ts",
     "verify": "ts-node src/scripts/verify.ts",
     "test:product": "ts-node src/scripts/test-product.ts",
     "sync-search": "ts-node src/scripts/sync-typesense.ts"

@@ -5,6 +5,7 @@ export enum OrderStatus {
     PAID = 'PAID',
     SHIPPED = 'SHIPPED',
     COMPLETED = 'COMPLETED',
+    CANCELLED = 'CANCELLED',
 }
 
 export interface IOrderItem {
@@ -46,6 +47,8 @@ export interface IOrder extends Document {
     totalCgst: number;
     totalIgst: number;
     grandTotal: number; // Final payable amount (taxableSubtotal - discount + totalGst)
+    cancelledAt?: Date;
+    isSeedData: boolean;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -186,6 +189,9 @@ const orderSchema = new Schema<IOrder>(
             required: true,
             min: 0,
         },
+        cancelledAt: { type: Date },
+        // Marks rows created by the dev-only analytics seeder
+        isSeedData: { type: Boolean, default: false },
     },
     {
         timestamps: true,
@@ -196,5 +202,7 @@ const orderSchema = new Schema<IOrder>(
 orderSchema.index({ buyerId: 1, createdAt: -1 });
 orderSchema.index({ 'items.sellerId': 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
+// Incremental-load watermark for the analytics pipeline
+orderSchema.index({ updatedAt: 1 });
 
 export const Order = mongoose.model<IOrder>('Order', orderSchema);
