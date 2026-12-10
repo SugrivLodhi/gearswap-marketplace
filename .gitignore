@@ -1,0 +1,6 @@
+
+# Snowflake key material (never commit)
+*.p8
+*.pem
+*_key.pub
+.snowflake/
