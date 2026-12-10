@@ -68,6 +68,18 @@ class AdminAPI {
     if (!res.ok) throw new Error('Failed to moderate product');
     return res.json();
   }
+  /** Analytics endpoints (aggregated, non-PII). Throws an Error whose message is safe to show. */
+  static async analytics<T = any>(path: string, params: Record<string, string | number | undefined> = {}): Promise<T> {
+    const url = new URL(`${ADMIN_API_URL}/analytics/${path}`);
+    Object.entries(params).forEach(([k, v]) => v !== undefined && url.searchParams.append(k, String(v)));
+    const res = await fetch(url.toString(), { headers: this.getHeaders() });
+    if (res.status === 503) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.detail || 'Analytics is unavailable');
+    }
+    if (!res.ok) throw new Error(`Analytics request failed (${res.status})`);
+    return res.json();
+  }
 }
 
 export default AdminAPI;
