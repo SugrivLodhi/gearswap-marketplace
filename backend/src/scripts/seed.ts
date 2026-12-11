@@ -27,7 +27,7 @@ async function seed() {
 
         // Create Users
         console.log('👥 Creating users...');
-        const hashedPassword = await bcrypt.hash('password123', 10);
+        const hashedPassword = 'password123'; // plain text: User model pre-save hook hashes it;
 
         // Buyers
         const buyer1 = await User.create({

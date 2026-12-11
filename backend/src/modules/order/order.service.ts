@@ -239,6 +239,7 @@ class OrderService {
             [OrderStatus.PAID]: [OrderStatus.SHIPPED],
             [OrderStatus.SHIPPED]: [OrderStatus.COMPLETED],
             [OrderStatus.COMPLETED]: [],
+            [OrderStatus.CANCELLED]: [],
         };
 
         if (!validTransitions[order.status].includes(newStatus)) {

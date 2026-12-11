@@ -1,0 +1,98 @@
+table TopProducts
+	lineageTag: 0e151065-b93f-5102-8785-da19d2d2b645
+
+	column PRODUCT_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a9141213-1645-53b0-adac-7be50227a3df
+		summarizeBy: none
+		sourceColumn: PRODUCT_KEY
+
+	column PRODUCT_NAME
+		dataType: string
+		lineageTag: 99e31392-afd7-56ad-bd43-812121e3e2c0
+		summarizeBy: none
+		sourceColumn: PRODUCT_NAME
+
+	column CATEGORY
+		dataType: string
+		lineageTag: d780dd2b-68ff-59e4-96f6-1cbcdbaed381
+		summarizeBy: none
+		sourceColumn: CATEGORY
+
+	column SELLER_NAME
+		dataType: string
+		lineageTag: 7e66ed79-b866-506e-bfb6-0233de9cd45e
+		summarizeBy: none
+		sourceColumn: SELLER_NAME
+
+	column NET_REVENUE
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 0a552eca-c673-5f33-bd4b-f2d016b22a44
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE
+
+	column UNITS_SOLD
+		dataType: int64
+		formatString: 0
+		lineageTag: 73a65991-678a-5a6a-b6d8-07d6cc71794f
+		summarizeBy: sum
+		sourceColumn: UNITS_SOLD
+
+	column REVENUE_ORDERS
+		dataType: int64
+		formatString: 0
+		lineageTag: d5d83eba-8422-5c07-9245-773e16f9f2ca
+		summarizeBy: sum
+		sourceColumn: REVENUE_ORDERS
+
+	column REVENUE_RANK
+		dataType: int64
+		formatString: 0
+		lineageTag: e84af3b2-ef7f-5c46-a2d1-f86e1f79bc75
+		summarizeBy: sum
+		sourceColumn: REVENUE_RANK
+
+	column CATEGORY_RANK
+		dataType: int64
+		formatString: 0
+		lineageTag: 186da3ef-cac1-556a-88f5-b8fa51ca1cbe
+		summarizeBy: sum
+		sourceColumn: CATEGORY_RANK
+
+	column CATEGORY_REVENUE_SHARE
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 023dbc39-f391-55ea-aaa2-70f818747ce3
+		summarizeBy: sum
+		sourceColumn: CATEGORY_REVENUE_SHARE
+
+	column OVERALL_REVENUE_SHARE
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 3a97f683-58b2-582e-8d0e-3fc1bf2be59e
+		summarizeBy: sum
+		sourceColumn: OVERALL_REVENUE_SHARE
+
+	column CUMULATIVE_REVENUE_SHARE
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 391bc381-62b3-54d9-bc4f-2996a461658f
+		summarizeBy: sum
+		sourceColumn: CUMULATIVE_REVENUE_SHARE
+
+	partition TopProducts = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				Obj = Sch{[Name = "V_TOP_PRODUCTS", Kind = "View"]}[Data],
+				Typed = Table.TransformColumnTypes(Obj, {{"PRODUCT_KEY", Int64.Type}, {"PRODUCT_NAME", type text}, {"CATEGORY", type text}, {"SELLER_NAME", type text}, {"NET_REVENUE", type number}, {"UNITS_SOLD", Int64.Type}, {"REVENUE_ORDERS", Int64.Type}, {"REVENUE_RANK", Int64.Type}, {"CATEGORY_RANK", Int64.Type}, {"CATEGORY_REVENUE_SHARE", type number}, {"OVERALL_REVENUE_SHARE", type number}, {"CUMULATIVE_REVENUE_SHARE", type number}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

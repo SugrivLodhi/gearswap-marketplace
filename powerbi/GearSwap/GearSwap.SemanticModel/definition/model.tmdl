@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	discourageImplicitMeasures
+
+ref table DimDate
+ref table Orders
+ref table SalesItems
+ref table RevenueDaily
+ref table MonthlyTrend
+ref table TopProducts
+ref table SellerPerformance
+ref table CustomerRetention
+ref table RepeatPurchase
+ref table InventoryDemand
+
+ref expression SnowflakeServer
+ref expression SnowflakeWarehouse
+ref expression SnowflakeRole
+ref expression SnowflakeDatabase
+ref expression SnowflakeSchema

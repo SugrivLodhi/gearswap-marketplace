@@ -1,0 +1,51 @@
+table CustomerRetention
+	lineageTag: f471708f-2e46-5753-9992-b2113a416130
+
+	column COHORT_MONTH
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 046d0d75-f0f5-54c8-9a5c-fefc931de190
+		summarizeBy: none
+		sourceColumn: COHORT_MONTH
+
+	column MONTHS_SINCE_FIRST
+		dataType: int64
+		formatString: 0
+		lineageTag: fed3fd95-8824-5b53-a904-9d05e28af318
+		summarizeBy: sum
+		sourceColumn: MONTHS_SINCE_FIRST
+
+	column COHORT_SIZE
+		dataType: int64
+		formatString: 0
+		lineageTag: 1eb0140c-2db7-588c-8de8-0f9b60f5f336
+		summarizeBy: sum
+		sourceColumn: COHORT_SIZE
+
+	column ACTIVE_CUSTOMERS
+		dataType: int64
+		formatString: 0
+		lineageTag: 1fd81e6f-dfd8-5045-b9cc-ab0a15d8451f
+		summarizeBy: sum
+		sourceColumn: ACTIVE_CUSTOMERS
+
+	column RETENTION_RATE
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 04a15df4-87f4-59af-b140-f758a2caddc2
+		summarizeBy: sum
+		sourceColumn: RETENTION_RATE
+
+	partition CustomerRetention = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				Obj = Sch{[Name = "V_CUSTOMER_RETENTION", Kind = "View"]}[Data],
+				Typed = Table.TransformColumnTypes(Obj, {{"COHORT_MONTH", type date}, {"MONTHS_SINCE_FIRST", Int64.Type}, {"COHORT_SIZE", Int64.Type}, {"ACTIVE_CUSTOMERS", Int64.Type}, {"RETENTION_RATE", type number}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

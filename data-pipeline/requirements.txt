@@ -1,0 +1,3 @@
+pymongo>=4.7
+snowflake-connector-python>=3.12   # also pulls in cryptography, used to load the private key
+python-dotenv>=1.0

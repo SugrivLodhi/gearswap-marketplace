@@ -1,6 +1,7 @@
 import asyncio
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+from datetime import datetime, timezone
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -19,7 +20,7 @@ async def promote_to_admin(email: str):
     
     result = await db["users"].update_one(
         {"email": email},
-        {"$set": {"role": "SUPER_ADMIN"}}
+        {"$set": {"role": "SUPER_ADMIN", "updatedAt": datetime.now(timezone.utc)}}
     )
     
     if result.modified_count > 0:

@@ -1,0 +1,162 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "7a1556a1-0349-5f7e-8",
+  "position": {
+    "x": 600,
+    "y": 80,
+    "z": 0,
+    "height": 610,
+    "width": 660,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SellerPerformance"
+                    }
+                  },
+                  "Property": "REVENUE_RANK"
+                }
+              },
+              "queryRef": "SellerPerformance.REVENUE_RANK",
+              "nativeQueryRef": "REVENUE_RANK"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SellerPerformance"
+                    }
+                  },
+                  "Property": "SELLER_NAME"
+                }
+              },
+              "queryRef": "SellerPerformance.SELLER_NAME",
+              "nativeQueryRef": "SELLER_NAME"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SellerPerformance"
+                    }
+                  },
+                  "Property": "SELLER_STATE"
+                }
+              },
+              "queryRef": "SellerPerformance.SELLER_STATE",
+              "nativeQueryRef": "SELLER_STATE"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SellerPerformance"
+                    }
+                  },
+                  "Property": "NET_REVENUE"
+                }
+              },
+              "queryRef": "SellerPerformance.NET_REVENUE",
+              "nativeQueryRef": "NET_REVENUE"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SellerPerformance"
+                    }
+                  },
+                  "Property": "REVENUE_ORDERS"
+                }
+              },
+              "queryRef": "SellerPerformance.REVENUE_ORDERS",
+              "nativeQueryRef": "REVENUE_ORDERS"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SellerPerformance"
+                    }
+                  },
+                  "Property": "CANCELLATION_RATE"
+                }
+              },
+              "queryRef": "SellerPerformance.CANCELLATION_RATE",
+              "nativeQueryRef": "CANCELLATION_RATE"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SellerPerformance"
+                    }
+                  },
+                  "Property": "REVENUE_GROWTH_30D"
+                }
+              },
+              "queryRef": "SellerPerformance.REVENUE_GROWTH_30D",
+              "nativeQueryRef": "REVENUE_GROWTH_30D"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "SellerPerformance"
+                  }
+                },
+                "Property": "REVENUE_RANK"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Seller scorecard'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

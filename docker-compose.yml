@@ -118,10 +118,34 @@ services:
     restart: unless-stopped
     ports:
       - '8000:8000'
+    # JWT_SECRET, CORS and the optional SNOWFLAKE_* analytics settings come from admin-backend/.env.
+    env_file:
+      - ./admin-backend/.env
     environment:
       MONGODB_URI: mongodb://mongo:27017/gearswap
-      JWT_SECRET: your-super-secret-jwt-key-change-in-production
-      CORS_ORIGINS: http://localhost:3000
+      SNOWFLAKE_PRIVATE_KEY_PATH: /secrets/api_key.p8
+    volumes:
+      - ./admin-backend/secrets:/secrets:ro
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # ── Analytics pipeline (MongoDB -> Snowflake) ─────────────────────────────
+  # Not started by default. Run once with:
+  #   docker compose --profile analytics run --rm pipeline run
+  # Needs data-pipeline/.env (see .env.example) and your private key mounted below.
+  pipeline:
+    profiles: ["analytics"]
+    build:
+      context: .
+      dockerfile: data-pipeline/Dockerfile
+    container_name: gearswap-pipeline
+    env_file:
+      - ./data-pipeline/.env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/gearswap
+    volumes:
+      - ./data-pipeline/secrets:/secrets:ro
     depends_on:
       mongo:
         condition: service_healthy

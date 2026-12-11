@@ -1,0 +1,30 @@
+-- BUSINESS QUESTION: "Which products make the money, and how concentrated is it?"
+-- Lifetime net revenue per product with its rank overall and within its category, its share of its
+-- category, and a cumulative share (a Pareto curve: what fraction of revenue comes from the top N).
+-- Uses: RANK / RATIO_TO_REPORT / running SUM window functions over aggregated CTEs.
+USE ROLE SYSADMIN;
+USE SCHEMA {{DB}}.ANALYTICS;
+
+CREATE OR REPLACE VIEW V_TOP_PRODUCTS AS
+WITH per_product AS (
+    SELECT PRODUCT_KEY, PRODUCT_NAME, CATEGORY, SELLER_NAME,
+           SUM(NET_REVENUE)                          AS NET_REVENUE,
+           SUM(IFF(IS_REVENUE_ORDER, QUANTITY, 0))   AS UNITS_SOLD,
+           COUNT(DISTINCT IFF(IS_REVENUE_ORDER, ORDER_ID, NULL)) AS REVENUE_ORDERS
+    FROM V_SALES_ITEMS
+    GROUP BY PRODUCT_KEY, PRODUCT_NAME, CATEGORY, SELLER_NAME
+    HAVING SUM(NET_REVENUE) > 0
+),
+ranked AS (
+    SELECT *,
+           RANK() OVER (ORDER BY NET_REVENUE DESC)                          AS REVENUE_RANK,
+           RANK() OVER (PARTITION BY CATEGORY ORDER BY NET_REVENUE DESC)    AS CATEGORY_RANK,
+           RATIO_TO_REPORT(NET_REVENUE) OVER (PARTITION BY CATEGORY)        AS CATEGORY_REVENUE_SHARE,
+           RATIO_TO_REPORT(NET_REVENUE) OVER ()                             AS OVERALL_REVENUE_SHARE
+    FROM per_product
+)
+SELECT PRODUCT_KEY, PRODUCT_NAME, CATEGORY, SELLER_NAME, NET_REVENUE, UNITS_SOLD, REVENUE_ORDERS,
+       REVENUE_RANK, CATEGORY_RANK, CATEGORY_REVENUE_SHARE, OVERALL_REVENUE_SHARE,
+       SUM(OVERALL_REVENUE_SHARE) OVER (ORDER BY REVENUE_RANK, PRODUCT_KEY
+                                        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS CUMULATIVE_REVENUE_SHARE
+FROM ranked;

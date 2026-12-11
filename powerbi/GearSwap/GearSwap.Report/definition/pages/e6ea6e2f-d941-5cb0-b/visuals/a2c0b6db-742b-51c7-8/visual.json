@@ -1,0 +1,148 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "a2c0b6db-742b-51c7-8",
+  "position": {
+    "x": 740,
+    "y": 80,
+    "z": 0,
+    "height": 610,
+    "width": 520,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TopProducts"
+                    }
+                  },
+                  "Property": "REVENUE_RANK"
+                }
+              },
+              "queryRef": "TopProducts.REVENUE_RANK",
+              "nativeQueryRef": "REVENUE_RANK"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TopProducts"
+                    }
+                  },
+                  "Property": "PRODUCT_NAME"
+                }
+              },
+              "queryRef": "TopProducts.PRODUCT_NAME",
+              "nativeQueryRef": "PRODUCT_NAME"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TopProducts"
+                    }
+                  },
+                  "Property": "CATEGORY"
+                }
+              },
+              "queryRef": "TopProducts.CATEGORY",
+              "nativeQueryRef": "CATEGORY"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TopProducts"
+                    }
+                  },
+                  "Property": "NET_REVENUE"
+                }
+              },
+              "queryRef": "TopProducts.NET_REVENUE",
+              "nativeQueryRef": "NET_REVENUE"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TopProducts"
+                    }
+                  },
+                  "Property": "UNITS_SOLD"
+                }
+              },
+              "queryRef": "TopProducts.UNITS_SOLD",
+              "nativeQueryRef": "UNITS_SOLD"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "TopProducts"
+                    }
+                  },
+                  "Property": "OVERALL_REVENUE_SHARE"
+                }
+              },
+              "queryRef": "TopProducts.OVERALL_REVENUE_SHARE",
+              "nativeQueryRef": "OVERALL_REVENUE_SHARE"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "TopProducts"
+                  }
+                },
+                "Property": "REVENUE_RANK"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Product ranking'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

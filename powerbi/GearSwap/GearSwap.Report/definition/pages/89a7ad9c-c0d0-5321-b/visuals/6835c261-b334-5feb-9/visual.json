@@ -1,0 +1,84 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "6835c261-b334-5feb-9",
+  "position": {
+    "x": 20,
+    "y": 200,
+    "z": 0,
+    "height": 490,
+    "width": 1240,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "CustomerRetention"
+                    }
+                  },
+                  "Property": "MONTHS_SINCE_FIRST"
+                }
+              },
+              "queryRef": "CustomerRetention.MONTHS_SINCE_FIRST",
+              "nativeQueryRef": "MONTHS_SINCE_FIRST",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "CustomerRetention"
+                        }
+                      },
+                      "Property": "RETENTION_RATE"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "CustomerRetention.Avg(RETENTION_RATE)",
+              "nativeQueryRef": "Avg(RETENTION_RATE)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Average cohort retention by months since first purchase'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

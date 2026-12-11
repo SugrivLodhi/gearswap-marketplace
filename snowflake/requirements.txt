@@ -1,0 +1,4 @@
+# Only needed to actually run setup.py against Snowflake (not for --dry-run or the tests).
+snowflake-connector-python>=3.12
+# Dev
+pytest>=8

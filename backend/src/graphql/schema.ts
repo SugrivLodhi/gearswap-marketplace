@@ -13,6 +13,7 @@ export const typeDefs = gql`
     PAID
     SHIPPED
     COMPLETED
+    CANCELLED
   }
 
   enum DiscountType {

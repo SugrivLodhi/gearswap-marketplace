@@ -1,0 +1,5 @@
+*
+!data-pipeline/requirements.txt
+!data-pipeline/src
+!snowflake/sql
+**/__pycache__

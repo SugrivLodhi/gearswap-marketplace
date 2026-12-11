@@ -1,0 +1,118 @@
+table DimDate
+	lineageTag: 36bf5937-d826-51db-a28f-745fea5f8ce6
+
+	column DATE_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 628890d8-95f6-5da5-8212-2cd596601b90
+		summarizeBy: none
+		sourceColumn: DATE_KEY
+
+	column FULL_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ebcdba03-409e-5ee4-944b-8b19928f5a38
+		summarizeBy: none
+		sourceColumn: FULL_DATE
+
+	column YEAR
+		dataType: int64
+		formatString: 0
+		lineageTag: fa9d3900-d476-5d32-abb3-a8fa5a8219d5
+		summarizeBy: sum
+		sourceColumn: YEAR
+
+	column QUARTER
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a17e707-6f61-520d-ac71-bd2c541f9a49
+		summarizeBy: sum
+		sourceColumn: QUARTER
+
+	column MONTH
+		dataType: int64
+		formatString: 0
+		lineageTag: 9217debb-1536-5991-8a67-1d08166fce61
+		summarizeBy: sum
+		sourceColumn: MONTH
+
+	column MONTH_NAME
+		dataType: string
+		lineageTag: fdbf987d-ac5e-52e9-8d0c-a6ad11281e5f
+		summarizeBy: none
+		sourceColumn: MONTH_NAME
+
+	column YEAR_MONTH
+		dataType: string
+		lineageTag: 665ba2ea-0ec5-5ba1-b81e-ac4ecc68699f
+		summarizeBy: none
+		sourceColumn: YEAR_MONTH
+
+	column MONTH_START_DATE
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: e747b42a-1345-5915-9f54-c930b2eb0d70
+		summarizeBy: none
+		sourceColumn: MONTH_START_DATE
+
+	column WEEK_START_DATE
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 8bd88f45-10ef-51fb-9cc3-cc7fc0f29dc0
+		summarizeBy: none
+		sourceColumn: WEEK_START_DATE
+
+	column DAY_OF_MONTH
+		dataType: int64
+		formatString: 0
+		lineageTag: 08d51cf6-3323-55b5-8526-d9ee0429da29
+		summarizeBy: sum
+		sourceColumn: DAY_OF_MONTH
+
+	column DAY_OF_WEEK
+		dataType: int64
+		formatString: 0
+		lineageTag: c7d43e87-ec8f-5c6b-afaa-6e17606aec67
+		summarizeBy: sum
+		sourceColumn: DAY_OF_WEEK
+
+	column DAY_NAME
+		dataType: string
+		lineageTag: 76d58aa1-1e2a-53f6-a504-bb4174f70011
+		summarizeBy: none
+		sourceColumn: DAY_NAME
+
+	column IS_WEEKEND
+		dataType: boolean
+		lineageTag: 18c7621c-3943-566e-987b-4c91034ffcf8
+		summarizeBy: none
+		sourceColumn: IS_WEEKEND
+
+	column FISCAL_YEAR
+		dataType: int64
+		formatString: 0
+		lineageTag: 3dc88acc-9d74-57db-b71f-2e6095ae0dc4
+		summarizeBy: sum
+		sourceColumn: FISCAL_YEAR
+
+	column FISCAL_QUARTER
+		dataType: int64
+		formatString: 0
+		lineageTag: de798584-c6c1-5de0-bc92-fe7f1fb24f41
+		summarizeBy: sum
+		sourceColumn: FISCAL_QUARTER
+
+	partition DimDate = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				Obj = Sch{[Name = "DIM_DATE", Kind = "Table"]}[Data],
+				Typed = Table.TransformColumnTypes(Obj, {{"DATE_KEY", Int64.Type}, {"FULL_DATE", type date}, {"YEAR", Int64.Type}, {"QUARTER", Int64.Type}, {"MONTH", Int64.Type}, {"MONTH_NAME", type text}, {"YEAR_MONTH", type text}, {"MONTH_START_DATE", type date}, {"WEEK_START_DATE", type date}, {"DAY_OF_MONTH", Int64.Type}, {"DAY_OF_WEEK", Int64.Type}, {"DAY_NAME", type text}, {"IS_WEEKEND", type logical}, {"FISCAL_YEAR", Int64.Type}, {"FISCAL_QUARTER", Int64.Type}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

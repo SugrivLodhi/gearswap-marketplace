@@ -1,0 +1,98 @@
+table MonthlyTrend
+	lineageTag: 79be7e92-afbf-5d3d-ad76-b7f70b28a1ef
+
+	column MONTH_START_DATE
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: cb83fa2e-6f95-5ecc-a6ac-ba179046ffb4
+		summarizeBy: none
+		sourceColumn: MONTH_START_DATE
+
+	column YEAR_MONTH
+		dataType: string
+		lineageTag: b0a2a541-ead7-5992-86f6-c68ed821b8db
+		summarizeBy: none
+		sourceColumn: YEAR_MONTH
+
+	column ORDERS_PLACED
+		dataType: int64
+		formatString: 0
+		lineageTag: fb68a064-8dcc-5d11-ab24-2097713cbc44
+		summarizeBy: sum
+		sourceColumn: ORDERS_PLACED
+
+	column REVENUE_ORDERS
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e5457d0-880c-5078-bb20-84e7392ad22e
+		summarizeBy: sum
+		sourceColumn: REVENUE_ORDERS
+
+	column CANCELLED_ORDERS
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d57f7f6-e0e9-584a-ab7b-696be4f4461b
+		summarizeBy: sum
+		sourceColumn: CANCELLED_ORDERS
+
+	column NET_REVENUE
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: ebd88235-6623-5362-a8f2-acdf0485acd6
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE
+
+	column GROSS_COLLECTED
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 1b5f267c-5158-55fd-8ed3-32dd4ca1f363
+		summarizeBy: sum
+		sourceColumn: GROSS_COLLECTED
+
+	column AVG_ORDER_VALUE_NET
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: ac4804cb-48f8-57bf-b80b-d765437d068e
+		summarizeBy: sum
+		sourceColumn: AVG_ORDER_VALUE_NET
+
+	column NET_REVENUE_MOM_GROWTH
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 72c28c85-ec99-5963-969a-7cba2d02035d
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE_MOM_GROWTH
+
+	column NET_REVENUE_YOY_GROWTH
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 52fb5a6c-ee43-5d47-ab93-dfcd97185a42
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE_YOY_GROWTH
+
+	column NET_REVENUE_3M_AVG
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: eae9d54a-d60c-513a-a411-fe306e5b5cab
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE_3M_AVG
+
+	column IS_PARTIAL_MONTH
+		dataType: boolean
+		lineageTag: 075b10d1-6860-5de3-9805-04a1234e7e9d
+		summarizeBy: none
+		sourceColumn: IS_PARTIAL_MONTH
+
+	partition MonthlyTrend = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				Obj = Sch{[Name = "V_MONTHLY_SALES_TREND", Kind = "View"]}[Data],
+				Typed = Table.TransformColumnTypes(Obj, {{"MONTH_START_DATE", type date}, {"YEAR_MONTH", type text}, {"ORDERS_PLACED", Int64.Type}, {"REVENUE_ORDERS", Int64.Type}, {"CANCELLED_ORDERS", Int64.Type}, {"NET_REVENUE", type number}, {"GROSS_COLLECTED", type number}, {"AVG_ORDER_VALUE_NET", type number}, {"NET_REVENUE_MOM_GROWTH", type number}, {"NET_REVENUE_YOY_GROWTH", type number}, {"NET_REVENUE_3M_AVG", type number}, {"IS_PARTIAL_MONTH", type logical}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

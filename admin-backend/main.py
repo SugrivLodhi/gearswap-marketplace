@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from database import db_instance
-from routers import users, stats, sellers, products
+from routers import users, stats, sellers, products, analytics
 
 app = FastAPI(title="GearSwap Admin API")
 
@@ -28,6 +28,7 @@ app.include_router(users.router)
 app.include_router(stats.router)
 app.include_router(sellers.router)
 app.include_router(products.router)
+app.include_router(analytics.router)
 
 @app.get("/")
 async def root():

@@ -1,6 +1,8 @@
 import { razorpayService } from './payment.service';
 import { orderService } from '../order/order.service';
 import { Order, OrderStatus } from '../order/order.model';
+import { Payment, PaymentStatus } from './payment.model';
+import { logger } from '../../utils/logger';
 
 /**
  * Payment Integration with Order Service
@@ -54,6 +56,20 @@ class PaymentIntegrationService {
             },
         });
 
+        // Persist the payment attempt for analytics. Never block checkout on this.
+        try {
+            await Payment.create({
+                orderId: order._id,
+                buyerId: order.buyerId,
+                amount: order.grandTotal,
+                currency: razorpayOrder.currency,
+                status: PaymentStatus.CREATED,
+                providerOrderId: razorpayOrder.id,
+            });
+        } catch (err) {
+            logger.error({ err, orderId }, 'Failed to record payment attempt');
+        }
+
         return {
             razorpayOrderId: razorpayOrder.id,
             amount: razorpayOrder.amount,
@@ -105,6 +121,31 @@ class PaymentIntegrationService {
         order.status = OrderStatus.PAID;
         await order.save();
 
+        // Record the captured payment for analytics. Never fail a verified payment on this.
+        try {
+            const updated = await Payment.findOneAndUpdate(
+                { orderId: order._id, providerOrderId: razorpayOrderId },
+                {
+                    status: PaymentStatus.CAPTURED,
+                    providerPaymentId: razorpayPaymentId,
+                    amount: order.grandTotal,
+                },
+                { sort: { createdAt: -1 } }
+            );
+            if (!updated) {
+                await Payment.create({
+                    orderId: order._id,
+                    buyerId: order.buyerId,
+                    amount: order.grandTotal,
+                    status: PaymentStatus.CAPTURED,
+                    providerOrderId: razorpayOrderId,
+                    providerPaymentId: razorpayPaymentId,
+                });
+            }
+        } catch (err) {
+            logger.error({ err, orderId }, 'Failed to record captured payment');
+        }
+
         console.log('✅ Payment verified and order updated:', {
             orderId: order._id,
             status: order.status,
@@ -131,6 +172,16 @@ class PaymentIntegrationService {
             orderId,
             reason,
         });
+
+        try {
+            await Payment.findOneAndUpdate(
+                { orderId, status: PaymentStatus.CREATED },
+                { status: PaymentStatus.FAILED, failureReason: reason },
+                { sort: { createdAt: -1 } }
+            );
+        } catch (err) {
+            logger.error({ err, orderId }, 'Failed to record payment failure');
+        }
 
         // Order remains in PENDING status
         // Buyer can retry payment or cancel order

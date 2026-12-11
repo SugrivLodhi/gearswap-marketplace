@@ -11,6 +11,13 @@ export interface IUser extends Document {
     email: string;
     password: string;
     role: UserRole;
+    // Optional profile/location fields (used by analytics filters)
+    name?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    isDeleted: boolean;
+    isSeedData: boolean;
     createdAt: Date;
     updatedAt: Date;
     comparePassword(candidatePassword: string): Promise<boolean>;
@@ -36,6 +43,14 @@ const userSchema = new Schema<IUser>(
             enum: Object.values(UserRole),
             required: true,
         },
+        name: { type: String, trim: true },
+        city: { type: String, trim: true },
+        state: { type: String, trim: true },
+        country: { type: String, trim: true, default: 'India' },
+        // Soft delete flag so the analytics pipeline can detect removals
+        isDeleted: { type: Boolean, default: false },
+        // Marks rows created by the dev-only analytics seeder
+        isSeedData: { type: Boolean, default: false },
     },
     {
         timestamps: true,
@@ -66,5 +81,8 @@ userSchema.methods.comparePassword = async function (
 
 // Index for faster queries
 userSchema.index({ email: 1 });
+// Incremental-load watermark for the analytics pipeline
+userSchema.index({ updatedAt: 1 });
+userSchema.index({ role: 1, updatedAt: 1 });
 
 export const User = mongoose.model<IUser>('User', userSchema);
