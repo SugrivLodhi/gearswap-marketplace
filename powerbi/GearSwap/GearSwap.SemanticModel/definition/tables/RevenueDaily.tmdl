@@ -1,0 +1,93 @@
+table RevenueDaily
+	lineageTag: cee524fa-e8d6-5e14-89e0-bf24c3fddf2d
+
+	column ORDER_DATE
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: daa37040-6c86-5752-9805-25bbed195085
+		summarizeBy: none
+		sourceColumn: ORDER_DATE
+
+	column ORDERS_PLACED
+		dataType: int64
+		formatString: 0
+		lineageTag: 2dcb2241-4305-58b8-9871-e390972bef2c
+		summarizeBy: sum
+		sourceColumn: ORDERS_PLACED
+
+	column CANCELLED_ORDERS
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e6187ea-9a53-57ab-bd00-5fa5e2808f23
+		summarizeBy: sum
+		sourceColumn: CANCELLED_ORDERS
+
+	column REVENUE_ORDERS
+		dataType: int64
+		formatString: 0
+		lineageTag: 9b0c5cb6-8c9d-5cfe-af87-06192275150a
+		summarizeBy: sum
+		sourceColumn: REVENUE_ORDERS
+
+	column UNITS_SOLD
+		dataType: int64
+		formatString: 0
+		lineageTag: 92f53e33-1b89-5c35-be2a-7072f746e0df
+		summarizeBy: sum
+		sourceColumn: UNITS_SOLD
+
+	column NET_REVENUE
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: e32c54e6-c5c6-54d0-b57d-28a5570f6c0c
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE
+
+	column GROSS_COLLECTED
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 3a986bae-01c3-5e79-8e91-d5ea83637dbc
+		summarizeBy: sum
+		sourceColumn: GROSS_COLLECTED
+
+	column REFUNDED_AMOUNT
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: fa6d8777-c242-537e-81f4-cb35d07b825f
+		summarizeBy: sum
+		sourceColumn: REFUNDED_AMOUNT
+
+	column AVG_ORDER_VALUE_NET
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 8d430e94-31b1-5c41-927a-91a7bf5e1bb4
+		summarizeBy: sum
+		sourceColumn: AVG_ORDER_VALUE_NET
+
+	column NET_REVENUE_7D_AVG
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 2915367f-3db9-5df4-9ee1-b57318a31d3e
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE_7D_AVG
+
+	column NET_REVENUE_MTD
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: e829fa1e-80ff-523d-aa35-30444a8aaa0c
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE_MTD
+
+	partition RevenueDaily = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				Obj = Sch{[Name = "V_REVENUE_DAILY", Kind = "View"]}[Data],
+				Typed = Table.TransformColumnTypes(Obj, {{"ORDER_DATE", type date}, {"ORDERS_PLACED", Int64.Type}, {"CANCELLED_ORDERS", Int64.Type}, {"REVENUE_ORDERS", Int64.Type}, {"UNITS_SOLD", Int64.Type}, {"NET_REVENUE", type number}, {"GROSS_COLLECTED", type number}, {"REFUNDED_AMOUNT", type number}, {"AVG_ORDER_VALUE_NET", type number}, {"NET_REVENUE_7D_AVG", type number}, {"NET_REVENUE_MTD", type number}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

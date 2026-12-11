@@ -1,0 +1,7 @@
+relationship f328245f-d961-5a4f-ba89-e1366e7116d9
+	fromColumn: Orders.ORDER_DATE
+	toColumn: DimDate.FULL_DATE
+
+relationship ce08ee75-ab55-52ce-807a-c7d24fbaaae6
+	fromColumn: SalesItems.ORDER_DATE
+	toColumn: DimDate.FULL_DATE

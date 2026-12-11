@@ -1,0 +1,128 @@
+table InventoryDemand
+	lineageTag: 147ce838-3b5d-5bcd-be51-0ce1bd12094b
+
+	measure SKUs = COUNTROWS ( InventoryDemand )
+		formatString: #,0
+		lineageTag: abc155d9-4a1e-5f65-a428-e487cd386b60
+
+	measure 'At-risk SKUs' = CALCULATE ( COUNTROWS ( InventoryDemand ), InventoryDemand[STOCKOUT_RISK] IN { "STOCKED_OUT", "CRITICAL", "HIGH" } )
+		formatString: #,0
+		lineageTag: 6bcb14bd-8a7b-565b-940a-df78584d371c
+
+	measure 'Suggested Reorder Units' = SUM ( InventoryDemand[SUGGESTED_REORDER_UNITS] )
+		formatString: #,0
+		lineageTag: 63d6391c-df06-5ae0-a9ef-dd84b6896ff3
+
+	column VARIANT_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 15ea4404-8263-586e-bff2-cce20308c83b
+		summarizeBy: none
+		sourceColumn: VARIANT_KEY
+
+	column SKU
+		dataType: string
+		lineageTag: b0b73933-81cb-5bfa-bcb1-16a4ebf1657a
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column PRODUCT_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eb5d1b65-d3de-5cda-88d3-12b17bdf688b
+		summarizeBy: none
+		sourceColumn: PRODUCT_KEY
+
+	column PRODUCT_NAME
+		dataType: string
+		lineageTag: adc1bb1b-8ce1-5707-a87b-6f87e859fbba
+		summarizeBy: none
+		sourceColumn: PRODUCT_NAME
+
+	column CATEGORY
+		dataType: string
+		lineageTag: 0a3fd831-93cf-51dc-b595-70c61d712739
+		summarizeBy: none
+		sourceColumn: CATEGORY
+
+	column SELLER_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7b43b747-ef1c-5a12-bcc4-c3fd5ea07198
+		summarizeBy: none
+		sourceColumn: SELLER_KEY
+
+	column SELLER_NAME
+		dataType: string
+		lineageTag: 0b6d5dfa-89f0-512c-92a9-d2d52f5e1812
+		summarizeBy: none
+		sourceColumn: SELLER_NAME
+
+	column CURRENT_STOCK
+		dataType: int64
+		formatString: 0
+		lineageTag: b88523c1-c216-5399-b885-a0739ac4f72a
+		summarizeBy: sum
+		sourceColumn: CURRENT_STOCK
+
+	column UNITS_LAST_30D
+		dataType: int64
+		formatString: 0
+		lineageTag: ea24a487-db71-5872-a928-a7c27c63d9dc
+		summarizeBy: sum
+		sourceColumn: UNITS_LAST_30D
+
+	column UNITS_LAST_90D
+		dataType: int64
+		formatString: 0
+		lineageTag: 141a5ea4-31f8-5050-afd8-19b262ee9d7c
+		summarizeBy: sum
+		sourceColumn: UNITS_LAST_90D
+
+	column DAILY_DEMAND
+		dataType: double
+		lineageTag: 708e94bf-0c79-5b7a-9830-e4898022347e
+		summarizeBy: sum
+		sourceColumn: DAILY_DEMAND
+
+	column DAYS_OF_COVER
+		dataType: double
+		lineageTag: daba2cc8-da1f-57ed-a863-fc647066f51a
+		summarizeBy: sum
+		sourceColumn: DAYS_OF_COVER
+
+	column STOCKOUT_RISK
+		dataType: string
+		lineageTag: 41edbde4-83dc-5e7c-b1b5-0ddc84121911
+		summarizeBy: none
+		sourceColumn: STOCKOUT_RISK
+
+	column SUGGESTED_REORDER_UNITS
+		dataType: double
+		lineageTag: 4c815d9f-e639-57ad-832f-d5c1a8db6afa
+		summarizeBy: sum
+		sourceColumn: SUGGESTED_REORDER_UNITS
+
+	column COVER_RANK_IN_CATEGORY
+		dataType: int64
+		formatString: 0
+		lineageTag: 372e833d-cbac-58cd-89e0-fc4cd254c64c
+		summarizeBy: sum
+		sourceColumn: COVER_RANK_IN_CATEGORY
+
+	partition InventoryDemand = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				Obj = Sch{[Name = "V_INVENTORY_DEMAND", Kind = "View"]}[Data],
+				Typed = Table.TransformColumnTypes(Obj, {{"VARIANT_KEY", Int64.Type}, {"SKU", type text}, {"PRODUCT_KEY", Int64.Type}, {"PRODUCT_NAME", type text}, {"CATEGORY", type text}, {"SELLER_KEY", Int64.Type}, {"SELLER_NAME", type text}, {"CURRENT_STOCK", Int64.Type}, {"UNITS_LAST_30D", Int64.Type}, {"UNITS_LAST_90D", Int64.Type}, {"DAILY_DEMAND", type number}, {"DAYS_OF_COVER", type number}, {"STOCKOUT_RISK", type text}, {"SUGGESTED_REORDER_UNITS", type number}, {"COVER_RANK_IN_CATEGORY", Int64.Type}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

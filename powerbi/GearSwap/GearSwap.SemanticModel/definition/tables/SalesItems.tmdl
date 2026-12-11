@@ -1,0 +1,219 @@
+table SalesItems
+	lineageTag: cd214c9b-d974-5623-968f-e7b5ddb3c366
+
+	column ORDER_ID
+		dataType: string
+		lineageTag: b1029c21-a168-5426-ac03-5fbd77b8977e
+		summarizeBy: none
+		sourceColumn: ORDER_ID
+
+	column LINE_NUMBER
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1d2a788a-03ed-53f4-bc28-79699e2c54fe
+		summarizeBy: none
+		sourceColumn: LINE_NUMBER
+
+	column ORDER_DATE
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 77532c42-3d69-598b-8dbd-6f62db5b934c
+		summarizeBy: none
+		sourceColumn: ORDER_DATE
+
+	column YEAR_MONTH
+		dataType: string
+		lineageTag: 2dace830-7b87-5175-b28c-8c137d292047
+		summarizeBy: none
+		sourceColumn: YEAR_MONTH
+
+	column MONTH_START_DATE
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 339de6c2-8379-550f-89b3-17ef712c89fa
+		summarizeBy: none
+		sourceColumn: MONTH_START_DATE
+
+	column YEAR
+		dataType: int64
+		formatString: 0
+		lineageTag: 9255cc37-bd60-53f1-81b7-8522d2dc5694
+		summarizeBy: sum
+		sourceColumn: YEAR
+
+	column QUARTER
+		dataType: int64
+		formatString: 0
+		lineageTag: 5314df61-7a93-52bd-9b17-090bb44d1ec9
+		summarizeBy: sum
+		sourceColumn: QUARTER
+
+	column MONTH
+		dataType: int64
+		formatString: 0
+		lineageTag: 053f3272-2b3a-5a1f-bc72-42ebccde4ed3
+		summarizeBy: sum
+		sourceColumn: MONTH
+
+	column FISCAL_YEAR
+		dataType: int64
+		formatString: 0
+		lineageTag: e07e1f60-9996-59cc-b01c-25473490f1f3
+		summarizeBy: sum
+		sourceColumn: FISCAL_YEAR
+
+	column CUSTOMER_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 791dec70-0564-55ea-a01f-5e9ba81a6d5b
+		summarizeBy: none
+		sourceColumn: CUSTOMER_KEY
+
+	column CUSTOMER_CITY
+		dataType: string
+		lineageTag: 62977551-29f7-5d00-88c4-b7e42f77d91a
+		summarizeBy: none
+		sourceColumn: CUSTOMER_CITY
+
+	column CUSTOMER_STATE
+		dataType: string
+		lineageTag: 34cf25b8-1abe-5146-bbad-f65dc3b1a039
+		summarizeBy: none
+		sourceColumn: CUSTOMER_STATE
+
+	column PRODUCT_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2416c7e4-97f5-5e97-9a18-298506a27f7b
+		summarizeBy: none
+		sourceColumn: PRODUCT_KEY
+
+	column PRODUCT_NAME
+		dataType: string
+		lineageTag: 956f3d4f-d4c2-561f-833b-41dc2472e133
+		summarizeBy: none
+		sourceColumn: PRODUCT_NAME
+
+	column CATEGORY
+		dataType: string
+		lineageTag: 5d72d73d-05c1-5d92-93e7-a5f67f668933
+		summarizeBy: none
+		sourceColumn: CATEGORY
+
+	column VARIANT_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a10ccd82-5564-578f-b888-b5fabb4c369e
+		summarizeBy: none
+		sourceColumn: VARIANT_KEY
+
+	column SKU
+		dataType: string
+		lineageTag: d5d97361-f64c-5cda-ac83-53cda94e70d3
+		summarizeBy: none
+		sourceColumn: SKU
+
+	column SELLER_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 43dece53-032e-50ef-b180-0d1b7569d50c
+		summarizeBy: none
+		sourceColumn: SELLER_KEY
+
+	column SELLER_NAME
+		dataType: string
+		lineageTag: d8be9880-6065-5129-8222-f0e3479a1742
+		summarizeBy: none
+		sourceColumn: SELLER_NAME
+
+	column SELLER_CITY
+		dataType: string
+		lineageTag: cb6b15ec-6b2d-59c2-920f-004ad1d10900
+		summarizeBy: none
+		sourceColumn: SELLER_CITY
+
+	column SELLER_STATE
+		dataType: string
+		lineageTag: 75b7871c-55da-5a3a-8acc-7386630c6cce
+		summarizeBy: none
+		sourceColumn: SELLER_STATE
+
+	column QUANTITY
+		dataType: int64
+		formatString: 0
+		lineageTag: dacfdffd-1dd5-5a0c-bbb8-08a8f884b1d8
+		summarizeBy: sum
+		sourceColumn: QUANTITY
+
+	column TAXABLE_AMOUNT
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: f1263f7f-3105-5667-945a-f00c681af2d5
+		summarizeBy: sum
+		sourceColumn: TAXABLE_AMOUNT
+
+	column GST_AMOUNT
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: af622024-5721-573c-8984-d0ba4bf9c30a
+		summarizeBy: sum
+		sourceColumn: GST_AMOUNT
+
+	column LINE_TOTAL
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 163e09de-7a40-55e7-a917-3f4485ef6a04
+		summarizeBy: sum
+		sourceColumn: LINE_TOTAL
+
+	column ALLOCATED_DISCOUNT
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 88713206-7b4d-539f-93c9-de509b079326
+		summarizeBy: sum
+		sourceColumn: ALLOCATED_DISCOUNT
+
+	column GROSS_COLLECTED
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: d94e4bc5-ce07-55b9-a0c9-72f4f4ef4cd1
+		summarizeBy: sum
+		sourceColumn: GROSS_COLLECTED
+
+	column NET_REVENUE
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 15ca588f-fa68-51e9-99db-91f675af4279
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE
+
+	column IS_CANCELLED
+		dataType: boolean
+		lineageTag: 159baa2b-d2af-535c-8f3f-1aff7297e474
+		summarizeBy: none
+		sourceColumn: IS_CANCELLED
+
+	column IS_REVENUE_ORDER
+		dataType: boolean
+		lineageTag: f07a7629-d889-51dd-844c-3c6afd70a791
+		summarizeBy: none
+		sourceColumn: IS_REVENUE_ORDER
+
+	partition SalesItems = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				Obj = Sch{[Name = "V_SALES_ITEMS", Kind = "View"]}[Data],
+				Typed = Table.TransformColumnTypes(Obj, {{"ORDER_ID", type text}, {"LINE_NUMBER", Int64.Type}, {"ORDER_DATE", type date}, {"YEAR_MONTH", type text}, {"MONTH_START_DATE", type date}, {"YEAR", Int64.Type}, {"QUARTER", Int64.Type}, {"MONTH", Int64.Type}, {"FISCAL_YEAR", Int64.Type}, {"CUSTOMER_KEY", Int64.Type}, {"CUSTOMER_CITY", type text}, {"CUSTOMER_STATE", type text}, {"PRODUCT_KEY", Int64.Type}, {"PRODUCT_NAME", type text}, {"CATEGORY", type text}, {"VARIANT_KEY", Int64.Type}, {"SKU", type text}, {"SELLER_KEY", Int64.Type}, {"SELLER_NAME", type text}, {"SELLER_CITY", type text}, {"SELLER_STATE", type text}, {"QUANTITY", Int64.Type}, {"TAXABLE_AMOUNT", type number}, {"GST_AMOUNT", type number}, {"LINE_TOTAL", type number}, {"ALLOCATED_DISCOUNT", type number}, {"GROSS_COLLECTED", type number}, {"NET_REVENUE", type number}, {"IS_CANCELLED", type logical}, {"IS_REVENUE_ORDER", type logical}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

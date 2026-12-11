@@ -1,0 +1,127 @@
+table SellerPerformance
+	lineageTag: 2409a2e0-72db-5e1b-8089-90a109dd4af9
+
+	column SELLER_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 27790293-d212-5091-a0fe-4a47e0ea0e15
+		summarizeBy: none
+		sourceColumn: SELLER_KEY
+
+	column SELLER_NAME
+		dataType: string
+		lineageTag: d6a74bc4-ee99-59d9-b53d-668386bdb608
+		summarizeBy: none
+		sourceColumn: SELLER_NAME
+
+	column SELLER_STATE
+		dataType: string
+		lineageTag: 69b4c0c6-a357-545b-b47b-f59a8cbd47e2
+		summarizeBy: none
+		sourceColumn: SELLER_STATE
+
+	column NET_REVENUE
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 18c5366e-9b89-5823-862b-69bd60b9ba63
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE
+
+	column UNITS_SOLD
+		dataType: int64
+		formatString: 0
+		lineageTag: d1737a55-0b44-5be3-a25e-1f13801e1d21
+		summarizeBy: sum
+		sourceColumn: UNITS_SOLD
+
+	column ORDERS_RECEIVED
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c41ef6a-d7db-5cd1-8e2e-96f9ebbee88e
+		summarizeBy: sum
+		sourceColumn: ORDERS_RECEIVED
+
+	column REVENUE_ORDERS
+		dataType: int64
+		formatString: 0
+		lineageTag: c864cf79-aa1d-5c76-8d3e-cbc375e15a19
+		summarizeBy: sum
+		sourceColumn: REVENUE_ORDERS
+
+	column CANCELLED_ORDERS
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d56b76a-834d-5e4e-98d0-9bf14c77b150
+		summarizeBy: sum
+		sourceColumn: CANCELLED_ORDERS
+
+	column AVG_ORDER_VALUE_NET
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 3d7b053b-9391-51e5-b26b-99e7eda2adc5
+		summarizeBy: sum
+		sourceColumn: AVG_ORDER_VALUE_NET
+
+	column CANCELLATION_RATE
+		dataType: double
+		formatString: 0.0%
+		lineageTag: b3fb4ac0-9036-58c1-af1e-509552f1cae6
+		summarizeBy: sum
+		sourceColumn: CANCELLATION_RATE
+
+	column ACTIVE_PRODUCTS
+		dataType: int64
+		formatString: 0
+		lineageTag: b23a6342-0907-5725-86d0-2c770624c7f1
+		summarizeBy: sum
+		sourceColumn: ACTIVE_PRODUCTS
+
+	column REVENUE_RANK
+		dataType: int64
+		formatString: 0
+		lineageTag: 782bdf99-4206-5636-979a-565a42a8ec0e
+		summarizeBy: sum
+		sourceColumn: REVENUE_RANK
+
+	column REVENUE_SHARE
+		dataType: double
+		formatString: 0.0%
+		lineageTag: d247ba77-7cae-52f7-adc2-ce9309d93fba
+		summarizeBy: sum
+		sourceColumn: REVENUE_SHARE
+
+	column REVENUE_LAST_30D
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 8b3bcc9b-8d56-5322-9ab5-510466810899
+		summarizeBy: sum
+		sourceColumn: REVENUE_LAST_30D
+
+	column REVENUE_PRIOR_30D
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 383350de-117b-55f0-b03e-e327af8ff7ce
+		summarizeBy: sum
+		sourceColumn: REVENUE_PRIOR_30D
+
+	column REVENUE_GROWTH_30D
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 2c05b114-8639-59c6-989f-4144406859c8
+		summarizeBy: sum
+		sourceColumn: REVENUE_GROWTH_30D
+
+	partition SellerPerformance = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				Obj = Sch{[Name = "V_SELLER_PERFORMANCE", Kind = "View"]}[Data],
+				Typed = Table.TransformColumnTypes(Obj, {{"SELLER_KEY", Int64.Type}, {"SELLER_NAME", type text}, {"SELLER_STATE", type text}, {"NET_REVENUE", type number}, {"UNITS_SOLD", Int64.Type}, {"ORDERS_RECEIVED", Int64.Type}, {"REVENUE_ORDERS", Int64.Type}, {"CANCELLED_ORDERS", Int64.Type}, {"AVG_ORDER_VALUE_NET", type number}, {"CANCELLATION_RATE", type number}, {"ACTIVE_PRODUCTS", Int64.Type}, {"REVENUE_RANK", Int64.Type}, {"REVENUE_SHARE", type number}, {"REVENUE_LAST_30D", type number}, {"REVENUE_PRIOR_30D", type number}, {"REVENUE_GROWTH_30D", type number}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

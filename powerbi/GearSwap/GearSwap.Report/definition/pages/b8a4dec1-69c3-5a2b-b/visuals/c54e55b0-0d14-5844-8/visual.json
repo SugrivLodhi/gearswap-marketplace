@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "c54e55b0-0d14-5844-8",
+  "position": {
+    "x": 660,
+    "y": 80,
+    "z": 0,
+    "height": 100,
+    "width": 300,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryDemand"
+                    }
+                  },
+                  "Property": "Suggested Reorder Units"
+                }
+              },
+              "queryRef": "InventoryDemand.Suggested Reorder Units",
+              "nativeQueryRef": "Suggested Reorder Units"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Suggested reorder units'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

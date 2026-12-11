@@ -1,0 +1,14 @@
+expression SnowflakeServer = "YOUR-ACCOUNT.snowflakecomputing.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f77a673f-c9ef-515f-804e-1006aedcbcdf
+
+expression SnowflakeWarehouse = "GEARSWAP_BI_WH" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c3df68dd-2973-5f9d-b352-57a4158582e0
+
+expression SnowflakeRole = "GEARSWAP_BI_ROLE" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e6d713b8-029e-5768-8ad0-7dca41d9f4b1
+
+expression SnowflakeDatabase = "GEARSWAP_DEV" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7f148e75-2415-5508-b809-47ef03c27513
+
+expression SnowflakeSchema = "ANALYTICS" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a749ed1b-7108-5560-9ed3-882508527bca

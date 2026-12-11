@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "GearSwap"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "97a6d40b-51fe-5eda-9965-aea3f6be4e16"
+  }
+}

@@ -1,0 +1,66 @@
+table RepeatPurchase
+	lineageTag: 23d69680-7396-56fe-b54a-1e74f91112d6
+
+	measure 'Paying Customers' = SUM ( RepeatPurchase[PAYING_CUSTOMERS] )
+		formatString: #,0
+		lineageTag: 94a274dd-d715-5b07-93f5-a6bc67138888
+
+	measure 'Repeat Customers' = SUM ( RepeatPurchase[REPEAT_CUSTOMERS] )
+		formatString: #,0
+		lineageTag: e0b21ba6-b0fc-59bc-a427-bef1ec47aa67
+
+	measure 'Repeat Purchase Rate' = DIVIDE ( [Repeat Customers], [Paying Customers] )
+		formatString: 0.0%
+		lineageTag: 02803823-3cae-5c8d-8150-40bd51175826
+
+	measure 'Avg Orders per Customer' = AVERAGE ( RepeatPurchase[AVG_ORDERS_PER_CUSTOMER] )
+		formatString: 0.00
+		lineageTag: b9d738de-f968-5154-b9aa-b925a4429423
+
+	column PAYING_CUSTOMERS
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f9ed3ed-3a1e-5166-88c2-211401e8e863
+		summarizeBy: sum
+		sourceColumn: PAYING_CUSTOMERS
+
+	column REPEAT_CUSTOMERS
+		dataType: int64
+		formatString: 0
+		lineageTag: 37f3bf47-de1c-5448-a254-2b1890e6e5ab
+		summarizeBy: sum
+		sourceColumn: REPEAT_CUSTOMERS
+
+	column REPEAT_PURCHASE_RATE
+		dataType: double
+		formatString: 0.0%
+		lineageTag: db73215b-49f1-54b1-bd0f-b57b96d62ddc
+		summarizeBy: sum
+		sourceColumn: REPEAT_PURCHASE_RATE
+
+	column AVG_ORDERS_PER_CUSTOMER
+		dataType: double
+		lineageTag: 64c0b379-fb1b-576f-8c40-c4b134c3d434
+		summarizeBy: sum
+		sourceColumn: AVG_ORDERS_PER_CUSTOMER
+
+	column AVG_NET_REVENUE_PER_CUSTOMER
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: a2476a7b-2d82-55e1-b532-7fd5986fadd2
+		summarizeBy: sum
+		sourceColumn: AVG_NET_REVENUE_PER_CUSTOMER
+
+	partition RepeatPurchase = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				Obj = Sch{[Name = "V_REPEAT_PURCHASE", Kind = "View"]}[Data],
+				Typed = Table.TransformColumnTypes(Obj, {{"PAYING_CUSTOMERS", Int64.Type}, {"REPEAT_CUSTOMERS", Int64.Type}, {"REPEAT_PURCHASE_RATE", type number}, {"AVG_ORDERS_PER_CUSTOMER", type number}, {"AVG_NET_REVENUE_PER_CUSTOMER", type number}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

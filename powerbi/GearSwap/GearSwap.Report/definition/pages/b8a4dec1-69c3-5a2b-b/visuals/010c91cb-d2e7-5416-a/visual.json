@@ -1,0 +1,162 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "010c91cb-d2e7-5416-a",
+  "position": {
+    "x": 520,
+    "y": 200,
+    "z": 0,
+    "height": 490,
+    "width": 740,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryDemand"
+                    }
+                  },
+                  "Property": "PRODUCT_NAME"
+                }
+              },
+              "queryRef": "InventoryDemand.PRODUCT_NAME",
+              "nativeQueryRef": "PRODUCT_NAME"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryDemand"
+                    }
+                  },
+                  "Property": "SKU"
+                }
+              },
+              "queryRef": "InventoryDemand.SKU",
+              "nativeQueryRef": "SKU"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryDemand"
+                    }
+                  },
+                  "Property": "SELLER_NAME"
+                }
+              },
+              "queryRef": "InventoryDemand.SELLER_NAME",
+              "nativeQueryRef": "SELLER_NAME"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryDemand"
+                    }
+                  },
+                  "Property": "CURRENT_STOCK"
+                }
+              },
+              "queryRef": "InventoryDemand.CURRENT_STOCK",
+              "nativeQueryRef": "CURRENT_STOCK"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryDemand"
+                    }
+                  },
+                  "Property": "DAYS_OF_COVER"
+                }
+              },
+              "queryRef": "InventoryDemand.DAYS_OF_COVER",
+              "nativeQueryRef": "DAYS_OF_COVER"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryDemand"
+                    }
+                  },
+                  "Property": "STOCKOUT_RISK"
+                }
+              },
+              "queryRef": "InventoryDemand.STOCKOUT_RISK",
+              "nativeQueryRef": "STOCKOUT_RISK"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryDemand"
+                    }
+                  },
+                  "Property": "SUGGESTED_REORDER_UNITS"
+                }
+              },
+              "queryRef": "InventoryDemand.SUGGESTED_REORDER_UNITS",
+              "nativeQueryRef": "SUGGESTED_REORDER_UNITS"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "InventoryDemand"
+                  }
+                },
+                "Property": "DAYS_OF_COVER"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Lowest days of cover'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

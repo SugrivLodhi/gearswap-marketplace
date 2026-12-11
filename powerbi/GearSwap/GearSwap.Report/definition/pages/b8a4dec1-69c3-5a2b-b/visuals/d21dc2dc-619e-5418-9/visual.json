@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "d21dc2dc-619e-5418-9",
+  "position": {
+    "x": 20,
+    "y": 200,
+    "z": 0,
+    "height": 490,
+    "width": 480,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "barChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryDemand"
+                    }
+                  },
+                  "Property": "STOCKOUT_RISK"
+                }
+              },
+              "queryRef": "InventoryDemand.STOCKOUT_RISK",
+              "nativeQueryRef": "STOCKOUT_RISK",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryDemand"
+                    }
+                  },
+                  "Property": "SKUs"
+                }
+              },
+              "queryRef": "InventoryDemand.SKUs",
+              "nativeQueryRef": "SKUs"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'SKUs by stockout risk'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

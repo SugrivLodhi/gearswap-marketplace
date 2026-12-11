@@ -1,0 +1,204 @@
+table Orders
+	lineageTag: c1b0ef4e-081d-5da6-a278-dc99b591fd31
+
+	measure 'Net Revenue' = SUM ( Orders[NET_REVENUE] )
+		formatString: "₹"#,0.00
+		description: Collected money excluding GST. Cancelled/failed/refunded excluded.
+		lineageTag: 407e09aa-f82b-5522-8413-5adde11d0369
+
+	measure 'Gross Collected' = SUM ( Orders[GROSS_COLLECTED] )
+		formatString: "₹"#,0.00
+		description: Collected money including GST.
+		lineageTag: 8a2cc9a9-f6ac-5fd8-9210-6070ae1b215e
+
+	measure Refunded = SUM ( Orders[REFUNDED_AMOUNT] )
+		formatString: "₹"#,0.00
+		lineageTag: 5446bf17-1b8b-51f3-8ce3-74d9d5423b25
+
+	measure 'Paid Orders' = CALCULATE ( COUNTROWS ( Orders ), Orders[IS_REVENUE_ORDER] = TRUE () )
+		formatString: #,0
+		lineageTag: 521d1cb3-281f-5985-9013-562c3121f09a
+
+	measure 'Cancelled Orders' = CALCULATE ( COUNTROWS ( Orders ), Orders[IS_CANCELLED] = TRUE () )
+		formatString: #,0
+		lineageTag: adaf206d-a233-5617-a2c3-b9e2a682012a
+
+	measure 'Avg Order Value' = DIVIDE ( [Net Revenue], [Paid Orders] )
+		formatString: "₹"#,0.00
+		lineageTag: 24ee7268-e667-5017-b46c-0e6fe6b7676a
+
+	measure 'Net Revenue LM' = CALCULATE ( [Net Revenue], DATEADD ( DimDate[FULL_DATE], -1, MONTH ) )
+		formatString: "₹"#,0.00
+		lineageTag: dc6623cd-ff9b-5329-8f80-460292b06e41
+
+	measure 'Net Revenue MoM' = DIVIDE ( [Net Revenue] - [Net Revenue LM], [Net Revenue LM] )
+		formatString: 0.0%
+		lineageTag: 3ad46d03-3154-548b-9052-e9306cf51afe
+
+	column ORDER_ID
+		dataType: string
+		lineageTag: 21d4b7f3-d7a2-5104-89fd-f0cc85a21894
+		summarizeBy: none
+		sourceColumn: ORDER_ID
+
+	column ORDER_DATE
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: 789fb92d-5a7a-5276-9994-e53183d80e15
+		summarizeBy: none
+		sourceColumn: ORDER_DATE
+
+	column YEAR_MONTH
+		dataType: string
+		lineageTag: 3ad45567-bea4-5b3d-bf30-998b875a44b2
+		summarizeBy: none
+		sourceColumn: YEAR_MONTH
+
+	column MONTH_START_DATE
+		dataType: dateTime
+		formatString: dd-MMM-yyyy
+		lineageTag: b016bcf2-3759-5359-a844-e8e3fb2c64e6
+		summarizeBy: none
+		sourceColumn: MONTH_START_DATE
+
+	column YEAR
+		dataType: int64
+		formatString: 0
+		lineageTag: ec8298b6-220a-577e-ab19-4d26bcc86c37
+		summarizeBy: sum
+		sourceColumn: YEAR
+
+	column QUARTER
+		dataType: int64
+		formatString: 0
+		lineageTag: 740a3d20-b0ed-5c59-b66d-e00be700d4b9
+		summarizeBy: sum
+		sourceColumn: QUARTER
+
+	column MONTH
+		dataType: int64
+		formatString: 0
+		lineageTag: e02637c9-1f6e-56e7-ae65-03b123028d22
+		summarizeBy: sum
+		sourceColumn: MONTH
+
+	column FISCAL_YEAR
+		dataType: int64
+		formatString: 0
+		lineageTag: 93a0ae61-2d48-5547-8bcb-4a609b19d4e5
+		summarizeBy: sum
+		sourceColumn: FISCAL_YEAR
+
+	column CUSTOMER_KEY
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6f0ff17a-fb62-57a9-a6d4-c9bc58e674ed
+		summarizeBy: none
+		sourceColumn: CUSTOMER_KEY
+
+	column CUSTOMER_CITY
+		dataType: string
+		lineageTag: ce033768-481f-5b5c-9f12-a97e56680a3c
+		summarizeBy: none
+		sourceColumn: CUSTOMER_CITY
+
+	column CUSTOMER_STATE
+		dataType: string
+		lineageTag: c8ee6226-bfff-5945-a1cb-7b10968f7ba6
+		summarizeBy: none
+		sourceColumn: CUSTOMER_STATE
+
+	column STATUS
+		dataType: string
+		lineageTag: f69a77cf-25dc-5d93-b9c1-859ddfc8ce8d
+		summarizeBy: none
+		sourceColumn: STATUS
+
+	column IS_CANCELLED
+		dataType: boolean
+		lineageTag: a6926ba9-67e1-5d25-bcdf-747d5db530e4
+		summarizeBy: none
+		sourceColumn: IS_CANCELLED
+
+	column IS_REVENUE_ORDER
+		dataType: boolean
+		lineageTag: 2f807aec-21d7-51c2-a82f-7adff5924a58
+		summarizeBy: none
+		sourceColumn: IS_REVENUE_ORDER
+
+	column DISCOUNT_CODE
+		dataType: string
+		lineageTag: d93a4877-18b8-5367-92fa-3726a663de88
+		summarizeBy: none
+		sourceColumn: DISCOUNT_CODE
+
+	column ITEM_COUNT
+		dataType: int64
+		formatString: 0
+		lineageTag: f915536f-0484-5262-bc16-f3c7523980c6
+		summarizeBy: sum
+		sourceColumn: ITEM_COUNT
+
+	column UNITS
+		dataType: int64
+		formatString: 0
+		lineageTag: f3d51087-4b55-56c8-84fc-f82787f529eb
+		summarizeBy: sum
+		sourceColumn: UNITS
+
+	column ORDER_VALUE
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: a15d48eb-7167-5ec2-80e9-22c5d4498e89
+		summarizeBy: sum
+		sourceColumn: ORDER_VALUE
+
+	column DISCOUNT
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 31cc773c-df3e-5417-b0df-53605bf52f60
+		summarizeBy: sum
+		sourceColumn: DISCOUNT
+
+	column TOTAL_GST
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: a83dbd77-6495-5b87-a453-c6369c25d1f8
+		summarizeBy: sum
+		sourceColumn: TOTAL_GST
+
+	column GROSS_COLLECTED
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 1acfe0e8-6605-5dc8-b5d6-89a37fba8a90
+		summarizeBy: sum
+		sourceColumn: GROSS_COLLECTED
+
+	column NET_REVENUE
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 752658e6-99b9-5803-a474-82f7cd849e15
+		summarizeBy: sum
+		sourceColumn: NET_REVENUE
+
+	column REFUNDED_AMOUNT
+		dataType: double
+		formatString: "₹"#,0.00
+		lineageTag: 9f060867-461a-5547-bfeb-326cd3be4a29
+		summarizeBy: sum
+		sourceColumn: REFUNDED_AMOUNT
+
+	partition Orders = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				Obj = Sch{[Name = "V_ORDERS", Kind = "View"]}[Data],
+				Typed = Table.TransformColumnTypes(Obj, {{"ORDER_ID", type text}, {"ORDER_DATE", type date}, {"YEAR_MONTH", type text}, {"MONTH_START_DATE", type date}, {"YEAR", Int64.Type}, {"QUARTER", Int64.Type}, {"MONTH", Int64.Type}, {"FISCAL_YEAR", Int64.Type}, {"CUSTOMER_KEY", Int64.Type}, {"CUSTOMER_CITY", type text}, {"CUSTOMER_STATE", type text}, {"STATUS", type text}, {"IS_CANCELLED", type logical}, {"IS_REVENUE_ORDER", type logical}, {"DISCOUNT_CODE", type text}, {"ITEM_COUNT", Int64.Type}, {"UNITS", Int64.Type}, {"ORDER_VALUE", type number}, {"DISCOUNT", type number}, {"TOTAL_GST", type number}, {"GROSS_COLLECTED", type number}, {"NET_REVENUE", type number}, {"REFUNDED_AMOUNT", type number}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table
