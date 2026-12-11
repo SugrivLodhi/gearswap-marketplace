@@ -1,14 +1,14 @@
 table Orders
 	lineageTag: c1b0ef4e-081d-5da6-a278-dc99b591fd31
 
+	/// Collected money excluding GST. Cancelled/failed/refunded excluded.
 	measure 'Net Revenue' = SUM ( Orders[NET_REVENUE] )
 		formatString: "₹"#,0.00
-		description: Collected money excluding GST. Cancelled/failed/refunded excluded.
 		lineageTag: 407e09aa-f82b-5522-8413-5adde11d0369
 
+	/// Collected money including GST.
 	measure 'Gross Collected' = SUM ( Orders[GROSS_COLLECTED] )
 		formatString: "₹"#,0.00
-		description: Collected money including GST.
 		lineageTag: 8a2cc9a9-f6ac-5fd8-9210-6070ae1b215e
 
 	measure Refunded = SUM ( Orders[REFUNDED_AMOUNT] )

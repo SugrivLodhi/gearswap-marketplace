@@ -162,10 +162,10 @@ def build_model(sm: Path):
     for t, (obj, kind, columns) in TABLES.items():
         L = [f"table {t}", f"\tlineageTag: {u('t' + t)}", ""]
         for n, desc, fmt, note in [(m[0], m[1], m[2], m[3]) for m in MEASURES.get(t, [])]:
+            if note:
+                L.append(f"\t/// {note}")
             L.append(f"\tmeasure {q(n)} = {desc}")
             L.append(f"\t\tformatString: {fmt}")
-            if note:
-                L.append(f"\t\tdescription: {note}")
             L.append(f"\t\tlineageTag: {u('m' + t + n)}")
             L.append("")
         for c, dtp in columns:
